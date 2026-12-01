@@ -8,50 +8,42 @@ $mensagem = null;
 $tipo_msg = null;
 
 $where  = "1=1";
-$params = [];
-$types  = "";
+$params = [];$types  = "";
 
-if (!empty($_GET['diretor'])) {
-    $where   .= " AND d.id = ?";
-    $params[] = intval($_GET['diretor']);
-    $types   .= "i";
+if (!empty($_GET['diretor'])) {$where   .= " AND d.id = ?";
+    $params[] = intval($_GET['diretor']);$types   .= "i";
 }
 
-if (!empty($_GET['genero'])) {
-    $where   .= " AND s.genero LIKE ?";
-    $params[] = "%" . $_GET['genero'] . "%";
+if (!empty($_GET['genero'])) {$where   .= " AND s.genero LIKE ?";
+    $params[] = "\%" . $_GET['genero'] . "%";
     $types   .= "s";
 }
 
-if (!empty($_GET['busca'])) {
-    $where   .= " AND (s.titulo LIKE ? OR s.plataforma LIKE ? OR d.nome_diretor LIKE ?)";
-    $busca    = "%" . $_GET['busca'] . "%";
-    $params[] = $busca; // para s.titulo
-    $params[] = $busca; // para s.plataforma
-    $params[] = $busca; // para d.nome_diretor
-    $types   .= "sss";
+if (!empty($_GET['busca'])) {$where   .= " AND (s.titulo LIKE ? OR s.plataforma LIKE ? OR d.nome_diretor LIKE ?)";
+    $busca    = "\%" . $_GET['busca'] . "%";
+    $params[] =$busca; // para s.titulo
+    $params[] =$busca; // para s.plataforma
+    $params[] = $busca; // para d.nome_diretor$types   .= "sss";
 }
 
 // Carrega os selects de filtro
-$diretores = $conn->query("SELECT id, nome_diretor FROM diretores ORDER BY nome_diretor");
-$generos   = $conn->query("SELECT DISTINCT genero FROM series WHERE genero IS NOT NULL AND genero != '' ORDER BY genero");
+$diretores =$conn->query("SELECT id, nome_diretor FROM diretores ORDER BY nome_diretor");
+$generos   =$conn->query("SELECT DISTINCT genero FROM series WHERE genero IS NOT NULL AND genero != '' ORDER BY genero");
 
 if (isset($_GET['delete_id'])) {
     $id   = intval($_GET['delete_id']);
-    $stmt = $conn->prepare("SELECT imagem_capa FROM series WHERE id = ?");
+    $stmt =$conn->prepare("SELECT imagem_capa FROM series WHERE id = ?");
     $stmt->bind_param("i", $id);
-    $stmt->execute();
-    $arq  = $stmt->get_result()->fetch_assoc();
-    $stmt->close();
+    $stmt->execute();$arq  = $stmt->get_result()->fetch_assoc();$stmt->close();
 
     if ($arq && !empty($arq['imagem_capa']) && file_exists($arq['imagem_capa'])) {
         unlink($arq['imagem_capa']);
     }
 
-    $stmt = $conn->prepare("DELETE FROM series WHERE id = ?");
+    $stmt =$conn->prepare("DELETE FROM series WHERE id = ?");
     $stmt->bind_param("i", $id);
-    $tipo_msg = $stmt->execute() ? "success" : "error";
-    $mensagem = $tipo_msg === "success" ? "Série excluída!" : "Erro: " . $stmt->error;
+    $tipo_msg =$stmt->execute() ? "success" : "error";
+    $mensagem =$tipo_msg === "success" ? "Série excluída!" : "Erro: " . $stmt->error;
     $stmt->close();
 }
 
@@ -61,19 +53,16 @@ $sql = "SELECT s.*, d.nome_diretor AS diretor_nome
         WHERE $where
         ORDER BY d.nome_diretor, s.titulo";
 
-if (!empty($params)) {
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param($types, ...$params);
-    $stmt->execute();
-    $series = $stmt->get_result();
+if (!empty($params)) {$stmt = $conn->prepare($sql);
+    $stmt->bind_param($types, ...$params);$stmt->execute();
+    $series =$stmt->get_result();
 } else {
     $series = $conn->query($sql);
 }
 
 // Mantém filtros atuais na URL ao excluir, mas remove o delete_id anterior
-$filtros_ativos = $_GET;
-unset($filtros_ativos['delete_id']);
-$query_filtros = !empty($filtros_ativos) ? '&' . http_build_query($filtros_ativos) : '';
+$filtros_ativos =$_GET;
+unset($filtros_ativos['delete_id']);$query_filtros = !empty($filtros_ativos) ? '&' . http_build_query($filtros_ativos) : '';
 ?>
 
 <!DOCTYPE html>
@@ -83,7 +72,7 @@ $query_filtros = !empty($filtros_ativos) ? '&' . http_build_query($filtros_ativo
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catálogo de Séries — CineVerso</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🎬</text></svg>">
-    <link rel="stylesheet" href="styles.css?v=11">
+    <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 <div class="container">
@@ -124,9 +113,9 @@ $query_filtros = !empty($filtros_ativos) ? '&' . http_build_query($filtros_ativo
                     <select name="diretor" id="diretor">
                         <option value="">Todos os diretores</option>
                         <?php if ($diretores): ?>
-                            <?php while ($d = $diretores->fetch_assoc()): ?>
+                            <?php while ($d =$diretores->fetch_assoc()): ?>
                                 <option value="<?php echo $d['id']; ?>"
-                                    <?php echo (isset($_GET['diretor']) && $_GET['diretor'] == $d['id']) ? 'selected' : ''; ?>>
+                                    <?php echo (isset($_GET['diretor']) && $_GET['diretor'] ==$d['id']) ? 'selected' : ''; ?>>
                                     <?php echo htmlspecialchars($d['nome_diretor']); ?>
                                 </option>
                             <?php endwhile; ?>
@@ -138,9 +127,9 @@ $query_filtros = !empty($filtros_ativos) ? '&' . http_build_query($filtros_ativo
                     <select name="genero" id="genero">
                         <option value="">Todos os gêneros</option>
                         <?php if ($generos): ?>
-                            <?php while ($g = $generos->fetch_assoc()): ?>
+                            <?php while ($g =$generos->fetch_assoc()): ?>
                                 <option value="<?php echo htmlspecialchars($g['genero']); ?>"
-                                    <?php echo (isset($_GET['genero']) && $_GET['genero'] == $g['genero']) ? 'selected' : ''; ?>>
+                                    <?php echo (isset($_GET['genero']) && $_GET['genero'] ==$g['genero']) ? 'selected' : ''; ?>>
                                     <?php echo htmlspecialchars($g['genero']); ?>
                                 </option>
                             <?php endwhile; ?>
@@ -180,10 +169,20 @@ $query_filtros = !empty($filtros_ativos) ? '&' . http_build_query($filtros_ativo
                 </tr>
             </thead>
             <tbody>
-                <?php if ($series && $series->num_rows > 0): ?>
-                    <?php while ($row = $series->fetch_assoc()): ?>
-                        <tr>
-                            <td>
+                <?php if ($series &&$series->num_rows > 0): ?>
+                    <?php while ($row =$series->fetch_assoc()): ?>
+                        <?php
+                            $duracao = trim(($row['temporadas'] ?$row['temporadas'] . ' temp. ' : '') . ($row['episodios'] ?$row['episodios'] . ' ep.' : '')) ?: '—';
+                        ?>
+                        <tr data-titulo="<?php echo htmlspecialchars($row['titulo']); ?>"
+                            data-diretor="<?php echo htmlspecialchars($row['diretor_nome'] ?? '—'); ?>"
+                            data-genero="<?php echo htmlspecialchars($row['genero'] ?? '—'); ?>"
+                            data-ano="<?php echo htmlspecialchars($row['ano_lancamento'] ?? '—'); ?>"
+                            data-duracao="<?php echo htmlspecialchars($duracao); ?>"
+                            data-plataforma="<?php echo htmlspecialchars($row['plataforma'] ?? '—'); ?>"
+                            data-sinopse="<?php echo htmlspecialchars($row['sinopse'] ?? 'Sem sinopse cadastrada.'); ?>"
+                            data-capa="<?php echo htmlspecialchars($row['imagem_capa'] ?? ''); ?>">
+                            <td class="clicavel-serie" onclick="abrirSerie(this.closest('tr'))" title="Clique para ver detalhes">
                                 <?php if (!empty($row['imagem_capa'])): ?>
                                     <img src="<?php echo htmlspecialchars($row['imagem_capa']); ?>"
                                          alt="Capa" class="table-thumbnail" loading="lazy">
@@ -191,7 +190,7 @@ $query_filtros = !empty($filtros_ativos) ? '&' . http_build_query($filtros_ativo
                                     <div class="no-image">Sem<br>capa</div>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td class="clicavel-serie" onclick="abrirSerie(this.closest('tr'))" title="Clique para ver detalhes">
                                 <strong><?php echo htmlspecialchars($row['titulo']); ?></strong>
                                 <?php if (!empty($row['sinopse'])): ?>
                                     <small><?php echo htmlspecialchars(mb_strimwidth($row['sinopse'], 0, 80, '…')); ?></small>
@@ -200,21 +199,19 @@ $query_filtros = !empty($filtros_ativos) ? '&' . http_build_query($filtros_ativo
                             <td><?php echo htmlspecialchars($row['diretor_nome'] ?? '') ?: '—'; ?></td>
                             <td><?php echo htmlspecialchars($row['genero'] ?? '') ?: '—'; ?></td>
                             <td><?php echo htmlspecialchars($row['ano_lancamento'] ?? '') ?: '—'; ?></td>
-                            <td>
-                                <?php
-                                    $temp = !empty($row['temporadas']) ? $row['temporadas'] . ' temp.' : '';
-                                    $ep   = !empty($row['episodios'])  ? $row['episodios'] . ' ep.'   : '';
-                                    echo ($temp || $ep) ? trim("$temp $ep") : '—';
-                                ?>
-                            </td>
+                            <td><?php echo htmlspecialchars($duracao); ?></td>
                             <td><?php echo htmlspecialchars($row['plataforma'] ?? '') ?: '—'; ?></td>
                             <td>
                                 <div class="action-buttons">
+                                    <button type="button"
+                                            class="btn-music"
+                                            title="Abrir detalhes"
+                                            onclick="abrirSerie(this.closest('tr'))">👁️</button>
                                     <a href="cadastro_serie.php?edit_id=<?php echo $row['id']; ?>"
-                                       class="btn-edit">✏️ Editar</a>
-                                    <a href="?delete_id=<?php echo $row['id']; ?><?php echo $query_filtros; ?>"
+                                       class="btn-edit" title="Editar">✏️</a>
+                                    <a href="?delete_id=<?php echo $row['id']; ?><?php echo$query_filtros; ?>"
                                        onclick="return confirm('Excluir <?php echo addslashes($row['titulo']); ?>?')"
-                                       class="btn-delete">🗑️</a>
+                                       class="btn-delete" title="Excluir">🗑️</a>
                                 </div>
                             </td>
                         </tr>
@@ -231,6 +228,67 @@ $query_filtros = !empty($filtros_ativos) ? '&' . http_build_query($filtros_ativo
     </div>
 
 </div>
+
+<!-- Popup de Detalhes da Série -->
+<div id="modalSerie" class="modal-overlay" onclick="fecharModal(event)">
+    <div class="modal-content">
+        <button type="button" class="modal-close" onclick="fecharModalDireto()" title="Fechar">✖</button>
+        <div class="modal-body">
+            <img id="modalCapa" src="" alt="Capa" class="modal-capa">
+            <div class="modal-info">
+                <h2 id="modalTitulo"></h2>
+                <p><strong>Diretor:</strong> <span id="modalDiretor"></span></p>
+                <p><strong>Gênero:</strong> <span id="modalGenero"></span></p>
+                <p><strong>Ano:</strong> <span id="modalAno"></span></p>
+                <p><strong>Duração:</strong> <span id="modalDuracao"></span></p>
+                <p><strong>Plataforma:</strong> <span id="modalPlataforma"></span></p>
+                <div class="modal-sinopse">
+                    <strong>Sinopse:</strong>
+                    <p id="modalSinopse"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
     <?php include('footer.php'); ?>
+
+<script>
+function abrirSerie(el) {
+    document.getElementById('modalTitulo').textContent = el.dataset.titulo;
+    document.getElementById('modalDiretor').textContent = el.dataset.diretor || '—';
+    document.getElementById('modalGenero').textContent = el.dataset.genero || '—';
+    document.getElementById('modalAno').textContent = el.dataset.ano || '—';
+    document.getElementById('modalDuracao').textContent = el.dataset.duracao || '—';
+    document.getElementById('modalPlataforma').textContent = el.dataset.plataforma || '—';
+    document.getElementById('modalSinopse').textContent = el.dataset.sinopse || 'Sem sinopse cadastrada.';
+
+    const img = document.getElementById('modalCapa');
+    if (el.dataset.capa) {
+        img.src = el.dataset.capa;
+        img.style.display = 'block';
+    } else {
+        img.style.display = 'none';
+    }
+
+    document.getElementById('modalSerie').style.display = 'flex';
+}
+
+function fecharModalDireto() {
+    document.getElementById('modalSerie').style.display = 'none';
+}
+
+function fecharModal(e) {
+    if (e.target.id === 'modalSerie') {
+        fecharModalDireto();
+    }
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        fecharModalDireto();
+    }
+});
+</script>
 </body>
 </html>

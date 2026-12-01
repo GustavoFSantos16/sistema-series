@@ -31,7 +31,7 @@ CREATE TABLE series (
     sinopse TEXT,
     plataforma VARCHAR(100),
     imagem_capa VARCHAR(255),
-    FOREIGN KEY (id_diretor) REFERENCES diretores(id) ON DELETE CASCADE
+    FOREIGN KEY (id_diretor) REFERENCES diretores(id_diretor) ON DELETE CASCADE
 );
 
 -- Inserir usuário padrão "admin" e senha "123"

@@ -241,12 +241,12 @@ $diretores = $conn->query("SELECT * FROM diretores ORDER BY nome_diretor");
                                 <td><?php echo htmlspecialchars($row['nacionalidade']) ?: '—'; ?></td>
                                 <td>
                                     <div class="action-buttons">
-                                        <a href="?edit_id=<?php echo $row['id_diretor']; ?>" class="btn-edit">✏️ Editar</a>
+                                        <a href="?edit_id=<?php echo $row['id_diretor']; ?>" class="btn-edit" title="Editar">✏️</a>
                                         <a href="?delete_id=<?php echo $row['id_diretor']; ?>"
                                             onclick="return confirm('Excluir <?php echo addslashes($row['nome_diretor']); ?>?')"
-                                            class="btn-delete">🗑️</a>
+                                            class="btn-delete" title="Excluir">🗑️</a>
                                         <a href="cadastro_serie.php?id_diretor=<?php echo $row['id_diretor']; ?>"
-                                            class="btn-music">🎞️ Séries</a>
+                                            class="btn-music" title="Séries">🎞️</a>
                                     </div>
                                 </td>
                             </tr>

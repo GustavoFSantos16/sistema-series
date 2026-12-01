@@ -327,10 +327,10 @@ if ($diretor_id_filtro) {
                                 <td>
                                     <div class="action-buttons">
                                         <a href="?id_diretor=<?php echo $diretor_id_filtro; ?>&edit_id=<?php echo $row['id']; ?>"
-                                            class="btn-edit">✏️ Editar</a>
+                                            class="btn-edit" title="Editar">✏️</a>
                                         <a href="?id_diretor=<?php echo $diretor_id_filtro; ?>&delete_id=<?php echo $row['id']; ?>"
                                             onclick="return confirm('Excluir <?php echo addslashes($row['titulo']); ?>?')"
-                                            class="btn-delete">🗑️</a>
+                                            class="btn-delete" title="Excluir">🗑️</a>
                                     </div>
                                 </td>
                             </tr>
