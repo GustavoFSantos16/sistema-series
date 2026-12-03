@@ -27,7 +27,7 @@ if (!empty($_GET['busca'])) {$where   .= " AND (s.titulo LIKE ? OR s.plataforma 
 }
 
 // Carrega os selects de filtro
-$diretores =$conn->query("SELECT id, nome_diretor FROM diretores ORDER BY nome_diretor");
+$diretores =$conn->query("SELECT id_diretor, nome_diretor FROM diretores ORDER BY nome_diretor");
 $generos   =$conn->query("SELECT DISTINCT genero FROM series WHERE genero IS NOT NULL AND genero != '' ORDER BY genero");
 
 if (isset($_GET['delete_id'])) {
@@ -49,7 +49,7 @@ if (isset($_GET['delete_id'])) {
 
 $sql = "SELECT s.*, d.nome_diretor AS diretor_nome
         FROM series s
-        LEFT JOIN diretores d ON s.id_diretor = d.id
+        LEFT JOIN diretores d ON s.id_diretor = d.id_diretor
         WHERE $where
         ORDER BY d.nome_diretor, s.titulo";
 
