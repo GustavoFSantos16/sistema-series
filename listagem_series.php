@@ -8,42 +8,50 @@ $mensagem = null;
 $tipo_msg = null;
 
 $where  = "1=1";
-$params = [];$types  = "";
+$params = [];
+$types  = "";
 
-if (!empty($_GET['diretor'])) {$where   .= " AND d.id = ?";
-    $params[] = intval($_GET['diretor']);$types   .= "i";
+if (!empty($_GET['diretor'])) {
+    $where   .= " AND d.id_diretor = ?";
+    $params[] = intval($_GET['diretor']);
+    $types   .= "i";
 }
 
-if (!empty($_GET['genero'])) {$where   .= " AND s.genero LIKE ?";
-    $params[] = "\%" . $_GET['genero'] . "%";
+if (!empty($_GET['genero'])) {
+    $where   .= " AND s.genero LIKE ?";
+    $params[] = "%" . $_GET['genero'] . "%";
     $types   .= "s";
 }
 
-if (!empty($_GET['busca'])) {$where   .= " AND (s.titulo LIKE ? OR s.plataforma LIKE ? OR d.nome_diretor LIKE ?)";
-    $busca    = "\%" . $_GET['busca'] . "%";
-    $params[] =$busca; // para s.titulo
-    $params[] =$busca; // para s.plataforma
-    $params[] = $busca; // para d.nome_diretor$types   .= "sss";
+if (!empty($_GET['busca'])) {
+    $where   .= " AND (s.titulo LIKE ? OR s.plataforma LIKE ? OR d.nome_diretor LIKE ?)";
+    $busca    = "%" . $_GET['busca'] . "%";
+    $params[] = $busca; // para s.titulo
+    $params[] = $busca; // para s.plataforma
+    $params[] = $busca; // para d.nome_diretor
+    $types   .= "sss";
 }
 
 // Carrega os selects de filtro
-$diretores =$conn->query("SELECT id_diretor, nome_diretor FROM diretores ORDER BY nome_diretor");
-$generos   =$conn->query("SELECT DISTINCT genero FROM series WHERE genero IS NOT NULL AND genero != '' ORDER BY genero");
+$diretores = $conn->query("SELECT id_diretor, nome_diretor FROM diretores ORDER BY nome_diretor");
+$generos   = $conn->query("SELECT DISTINCT genero FROM series WHERE genero IS NOT NULL AND genero != '' ORDER BY genero");
 
 if (isset($_GET['delete_id'])) {
     $id   = intval($_GET['delete_id']);
-    $stmt =$conn->prepare("SELECT imagem_capa FROM series WHERE id = ?");
+    $stmt = $conn->prepare("SELECT imagem_capa FROM series WHERE id = ?");
     $stmt->bind_param("i", $id);
-    $stmt->execute();$arq  = $stmt->get_result()->fetch_assoc();$stmt->close();
+    $stmt->execute();
+    $arq  = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
 
     if ($arq && !empty($arq['imagem_capa']) && file_exists($arq['imagem_capa'])) {
         unlink($arq['imagem_capa']);
     }
 
-    $stmt =$conn->prepare("DELETE FROM series WHERE id = ?");
+    $stmt     = $conn->prepare("DELETE FROM series WHERE id = ?");
     $stmt->bind_param("i", $id);
-    $tipo_msg =$stmt->execute() ? "success" : "error";
-    $mensagem =$tipo_msg === "success" ? "Série excluída!" : "Erro: " . $stmt->error;
+    $tipo_msg = $stmt->execute() ? "success" : "error";
+    $mensagem = $tipo_msg === "success" ? "Série excluída!" : "Erro: " . $stmt->error;
     $stmt->close();
 }
 
@@ -53,16 +61,22 @@ $sql = "SELECT s.*, d.nome_diretor AS diretor_nome
         WHERE $where
         ORDER BY d.nome_diretor, s.titulo";
 
-if (!empty($params)) {$stmt = $conn->prepare($sql);
-    $stmt->bind_param($types, ...$params);$stmt->execute();
-    $series =$stmt->get_result();
+if (!empty($params)) {
+    if (empty($types)) {
+        $types = str_repeat('s', count($params));
+    }
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param($types, ...$params);
+    $stmt->execute();
+    $series = $stmt->get_result();
 } else {
     $series = $conn->query($sql);
 }
 
 // Mantém filtros atuais na URL ao excluir, mas remove o delete_id anterior
-$filtros_ativos =$_GET;
-unset($filtros_ativos['delete_id']);$query_filtros = !empty($filtros_ativos) ? '&' . http_build_query($filtros_ativos) : '';
+$filtros_ativos = $_GET;
+unset($filtros_ativos['delete_id']);
+$query_filtros = !empty($filtros_ativos) ? '&' . http_build_query($filtros_ativos) : '';
 ?>
 
 <!DOCTYPE html>
@@ -77,17 +91,17 @@ unset($filtros_ativos['delete_id']);$query_filtros = !empty($filtros_ativos) ? '
 <body>
 <div class="container">
     <div class="topbar">
-            <img src="img/logo-cineverso.png" alt="logo-cineverso" class="logo">
+        <img src="img/logo-cineverso.png" alt="logo-cineverso" class="logo">
 
-            <nav class="nav-links">
-                <a href="index.php">Home</a>
-                <a href="quemSomos.php">Quem somos</a>
-                <a href="listagem_series.php"><strong>Catálogo</strong></a>
-                <a href="entreContato.php">Entre em contato</a>
-            </nav>
+        <nav class="nav-links">
+            <a href="index.php">Home</a>
+            <a href="quemSomos.php">Quem somos</a>
+            <a href="listagem_series.php"><strong>Catálogo</strong></a>
+            <a href="entreContato.php">Entre em contato</a>
+        </nav>
 
-            <a href="logout.php" class="btn-back">🚪 Sair</a>
-        </div>
+        <a href="logout.php" class="btn-back">🚪 Sair</a>
+    </div>
 
     <div class="page-header-bar">
         <h2>📺 Catálogo de Séries</h2>
@@ -113,9 +127,9 @@ unset($filtros_ativos['delete_id']);$query_filtros = !empty($filtros_ativos) ? '
                     <select name="diretor" id="diretor">
                         <option value="">Todos os diretores</option>
                         <?php if ($diretores): ?>
-                            <?php while ($d =$diretores->fetch_assoc()): ?>
-                                <option value="<?php echo $d['id']; ?>"
-                                    <?php echo (isset($_GET['diretor']) && $_GET['diretor'] ==$d['id']) ? 'selected' : ''; ?>>
+                            <?php while ($d = $diretores->fetch_assoc()): ?>
+                                <option value="<?php echo $d['id_diretor']; ?>"
+                                    <?php echo (isset($_GET['diretor']) && $_GET['diretor'] == $d['id_diretor']) ? 'selected' : ''; ?>>
                                     <?php echo htmlspecialchars($d['nome_diretor']); ?>
                                 </option>
                             <?php endwhile; ?>
@@ -127,9 +141,9 @@ unset($filtros_ativos['delete_id']);$query_filtros = !empty($filtros_ativos) ? '
                     <select name="genero" id="genero">
                         <option value="">Todos os gêneros</option>
                         <?php if ($generos): ?>
-                            <?php while ($g =$generos->fetch_assoc()): ?>
+                            <?php while ($g = $generos->fetch_assoc()): ?>
                                 <option value="<?php echo htmlspecialchars($g['genero']); ?>"
-                                    <?php echo (isset($_GET['genero']) && $_GET['genero'] ==$g['genero']) ? 'selected' : ''; ?>>
+                                    <?php echo (isset($_GET['genero']) && $_GET['genero'] == $g['genero']) ? 'selected' : ''; ?>>
                                     <?php echo htmlspecialchars($g['genero']); ?>
                                 </option>
                             <?php endwhile; ?>
@@ -169,10 +183,10 @@ unset($filtros_ativos['delete_id']);$query_filtros = !empty($filtros_ativos) ? '
                 </tr>
             </thead>
             <tbody>
-                <?php if ($series &&$series->num_rows > 0): ?>
-                    <?php while ($row =$series->fetch_assoc()): ?>
+                <?php if ($series && $series->num_rows > 0): ?>
+                    <?php while ($row = $series->fetch_assoc()): ?>
                         <?php
-                            $duracao = trim(($row['temporadas'] ?$row['temporadas'] . ' temp. ' : '') . ($row['episodios'] ?$row['episodios'] . ' ep.' : '')) ?: '—';
+                            $duracao = trim(($row['temporadas'] ? $row['temporadas'] . ' temp. ' : '') . ($row['episodios'] ? $row['episodios'] . ' ep.' : '')) ?: '—';
                         ?>
                         <tr data-titulo="<?php echo htmlspecialchars($row['titulo']); ?>"
                             data-diretor="<?php echo htmlspecialchars($row['diretor_nome'] ?? '—'); ?>"
@@ -209,7 +223,7 @@ unset($filtros_ativos['delete_id']);$query_filtros = !empty($filtros_ativos) ? '
                                             onclick="abrirSerie(this.closest('tr'))">👁️</button>
                                     <a href="cadastro_serie.php?edit_id=<?php echo $row['id']; ?>"
                                        class="btn-edit" title="Editar">✏️</a>
-                                    <a href="?delete_id=<?php echo $row['id']; ?><?php echo$query_filtros; ?>"
+                                    <a href="?delete_id=<?php echo $row['id']; ?><?php echo $query_filtros; ?>"
                                        onclick="return confirm('Excluir <?php echo addslashes($row['titulo']); ?>?')"
                                        class="btn-delete" title="Excluir">🗑️</a>
                                 </div>
@@ -251,7 +265,7 @@ unset($filtros_ativos['delete_id']);$query_filtros = !empty($filtros_ativos) ? '
     </div>
 </div>
 
-    <?php include('footer.php'); ?>
+<?php include('footer.php'); ?>
 
 <script>
 function abrirSerie(el) {
@@ -292,3 +306,4 @@ document.addEventListener('keydown', function(e) {
 </script>
 </body>
 </html>
+```[cite: 24]

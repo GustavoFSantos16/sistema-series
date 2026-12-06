@@ -5,7 +5,7 @@
  * =============================================
  *
  * Cada série pertence a um diretor (id_diretor é
- * chave estrangeira que referencia diretores.id).
+ * chave estrangeira que referencia diretores.id_diretor).
  */
 include('valida_sessao.php');
 include('conexao.php');
@@ -128,7 +128,7 @@ if (isset($_GET['edit_id'])) {
     $stmt->close();
 }
 
-$diretores         = $conn->query("SELECT id, nome_diretor FROM diretores ORDER BY nome_diretor");
+$diretores         = $conn->query("SELECT id_diretor, nome_diretor FROM diretores ORDER BY nome_diretor");
 $diretor_id_filtro = isset($_GET['id_diretor']) ? intval($_GET['id_diretor'])
     : ($serie['id_diretor'] ?? null);
 
@@ -137,7 +137,7 @@ if ($diretor_id_filtro) {
     $stmt = $conn->prepare("
         SELECT s.*, d.nome_diretor AS diretor_nome
         FROM series s
-        JOIN diretores d ON s.id_diretor = d.id
+        JOIN diretores d ON s.id_diretor = d.id_diretor
         WHERE s.id_diretor = ?
         ORDER BY s.titulo
     ");
@@ -197,8 +197,8 @@ if ($diretor_id_filtro) {
                         <option value="">Selecione um diretor</option>
                         <?php while ($row = $diretores->fetch_assoc()): ?>
                             <?php $sel = $serie['id_diretor'] ?? ($_GET['id_diretor'] ?? ''); ?>
-                            <option value="<?php echo $row['id']; ?>"
-                                <?php echo ($sel == $row['id']) ? 'selected' : ''; ?>>
+                            <option value="<?php echo $row['id_diretor']; ?>"
+                                <?php echo ($sel == $row['id_diretor']) ? 'selected' : ''; ?>>
                                 <?php echo htmlspecialchars($row['nome_diretor']); ?>
                             </option>
                         <?php endwhile; ?>
